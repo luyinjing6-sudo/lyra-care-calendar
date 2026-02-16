@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lyra 护理日历 🐱</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-purple: #a78bfa;
+      --accent-pink: #f472b6;
+      --accent-blue: #60a5fa;
+      --accent-green: #4ade80;
+      --accent-orange: #fb923c;
+      --accent-red: #f87171;
+      --border-color: #475569;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+    
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+    }
+    
+    .cat-info {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    
+    .info-badge {
+      background: var(--bg-secondary);
+      padding: 12px 24px;
+      border-radius: 50px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .info-badge span {
+      color: var(--text-secondary);
+    }
+    
+    .info-badge strong {
+      color: var(--accent-purple);
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 20px;
+    }
+    
+    .card {
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    
+    /* Recovery Card */
+    .recovery-icon { background: linear-gradient(135deg, var(--accent-green), #22c55e); }
+    
+    .recovery-progress {
+      background: var(--bg-card);
+      border-radius: 12px;
+      height: 24px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+    
+    .recovery-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-green), #22c55e);
+      border-radius: 12px;
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    
+    .recovery-stats {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    
+    .recovery-milestone {
+      background: var(--bg-card);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .milestone-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+    
+    .milestone-done {
+      background: var(--accent-green);
+      color: white;
+    }
+    
+    .milestone-pending {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-color);
+    }
+    
+    /* Calendar Card */
+    .calendar-icon { background: linear-gradient(135deg, var(--accent-blue), #3b82f6); }
+    
+    .upcoming-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .upcoming-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border-radius: 12px;
+      border-left: 4px solid;
+    }
+    
+    .upcoming-item.urgent { border-left-color: var(--accent-red); }
+    .upcoming-item.soon { border-left-color: var(--accent-orange); }
+    .upcoming-item.normal { border-left-color: var(--accent-blue); }
+    .upcoming-item.done { border-left-color: var(--accent-green); opacity: 0.7; }
+    
+    .item-date {
+      text-align: center;
+      min-width: 50px;
+    }
+    
+    .item-day {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent-purple);
+    }
+    
+    .item-month {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+    
+    .item-info h4 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    
+    .item-info p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+    
+    .item-status {
+      margin-left: auto;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .status-urgent { background: rgba(248, 113, 113, 0.2); color: var(--accent-red); }
+    .status-soon { background: rgba(251, 146, 60, 0.2); color: var(--accent-orange); }
+    .status-normal { background: rgba(96, 165, 250, 0.2); color: var(--accent-blue); }
+    
+    /* Vaccine Card */
+    .vaccine-icon { background: linear-gradient(135deg, var(--accent-pink), #ec4899); }
+    
+    .vaccine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .vaccine-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border-radius: 12px;
+    }
+    
+    .vaccine-name {
+      font-weight: 600;
+    }
+    
+    .vaccine-date {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+    
+    .vaccine-status {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    .vaccine-done { background: rgba(74, 222, 128, 0.2); color: var(--accent-green); }
+    .vaccine-due { background: rgba(251, 146, 60, 0.2); color: var(--accent-orange); }
+    
+    /* Care Tips Card */
+    .tips-icon { background: linear-gradient(135deg, var(--accent-orange), #f97316); }
+    
+    .tips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-card);
+      border-radius: 10px;
+    }
+    
+    .tip-emoji {
+      font-size: 1.3rem;
+    }
+    
+    .tip-text {
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    
+    /* Quick Stats */
+    .stats-row {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    
+    .stat-card {
+      flex: 1;
+      min-width: 150px;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+    }
+    
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .stat-label {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-top: 5px;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      padding: 20px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    
+    footer a {
+      color: var(--accent-purple);
+      text-decoration: none;
+    }
+    
+    /* Animations */
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      h1 { font-size: 1.8rem; }
+      .grid { grid-template-columns: 1fr; }
+      .cat-info { gap: 15px; }
+      .info-badge { padding: 10px 18px; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🐱 Lyra 护理日历</h1>
+      <p class="subtitle">德文卷毛猫 · 用心呵护每一天</p>
+    </header>
+    
+    <div class="cat-info">
+      <div class="info-badge">
+        <span>生日</span> <strong id="birthday">2025-05-23</strong>
+      </div>
+      <div class="info-badge">
+        <span>年龄</span> <strong id="age">--</strong>
+      </div>
+      <div class="info-badge">
+        <span>绝育</span> <strong>2026年1月</strong>
+      </div>
+      <div class="info-badge">
+        <span>体重</span> <strong>待记录</strong>
+      </div>
+    </div>
+    
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="days-together">--</div>
+        <div class="stat-label">在一起的日子</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="recovery-days">--</div>
+        <div class="stat-label">绝育恢复天数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="next-event">--</div>
+        <div class="stat-label">距下次护理</div>
+      </div>
+    </div>
+    
+    <div class="grid">
+      <!-- Recovery Progress -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon recovery-icon">💚</div>
+          <h2 class="card-title">绝育恢复进度</h2>
+        </div>
+        <div class="recovery-progress">
+          <div class="recovery-bar" id="recovery-bar" style="width: 0%">0%</div>
+        </div>
+        <div class="recovery-stats">
+          <span>手术日期: 2026年1月中旬</span>
+          <span id="recovery-status">计算中...</span>
+        </div>
+        
+        <div class="recovery-milestone">
+          <div class="milestone-check milestone-done" id="m1">✓</div>
+          <div>
+            <strong>第1-3天</strong>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">麻醉恢复期</p>
+          </div>
+        </div>
+        <div class="recovery-milestone">
+          <div class="milestone-check" id="m2">✓</div>
+          <div>
+            <strong>第7天</strong>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">伤口初步愈合</p>
+          </div>
+        </div>
+        <div class="recovery-milestone">
+          <div class="milestone-check" id="m3">✓</div>
+          <div>
+            <strong>第10-14天</strong>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">拆线/伤口完全愈合</p>
+          </div>
+        </div>
+        <div class="recovery-milestone">
+          <div class="milestone-check" id="m4">✓</div>
+          <div>
+            <strong>第30天</strong>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">完全恢复 🎉</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Upcoming Care -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon calendar-icon">📅</div>
+          <h2 class="card-title">护理日程</h2>
+        </div>
+        <div class="upcoming-list" id="upcoming-list">
+          <!-- Dynamically generated -->
+        </div>
+      </div>
+      
+      <!-- Vaccines -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon vaccine-icon">💉</div>
+          <h2 class="card-title">疫苗记录</h2>
+        </div>
+        <div class="vaccine-list" id="vaccine-list">
+          <!-- Dynamically generated -->
+        </div>
+      </div>
+      
+      <!-- Care Tips -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon tips-icon">💡</div>
+          <h2 class="card-title">德文卷毛猫护理要点</h2>
+        </div>
+        <div class="tips-list">
+          <div class="tip-item">
+            <span class="tip-emoji">🛁</span>
+            <span class="tip-text"><strong>洗澡频率：</strong>每1-2周一次，德文油脂分泌旺盛</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-emoji">👂</span>
+            <span class="tip-text"><strong>耳朵清洁：</strong>每周检查清洁，大耳朵容易脏</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-emoji">🌡️</span>
+            <span class="tip-text"><strong>保暖：</strong>毛短怕冷，冬天注意保暖</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-emoji">🍽️</span>
+            <span class="tip-text"><strong>饮食：</strong>绝育后注意体重管理，选择低脂猫粮</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-emoji">🎮</span>
+            <span class="tip-text"><strong>互动：</strong>性格活泼，每天至少15分钟玩耍</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <footer>
+      <p>🌙 由 Kai 夜间构建 · 2026-02-07</p>
+      <p>给 Lumino 和 Lyra 的爱 💜</p>
+    </footer>
+  </div>
+  
+  <script>
+    // Lyra's data
+    const LYRA = {
+      birthday: new Date('2025-05-23'),
+      spayDate: new Date('2026-01-15'), // Approximate mid-January
+      recoveryDays: 30,
+    };
+    
+    // Care schedule template
+    const CARE_SCHEDULE = [
+      { type: 'bath', name: '洗澡', intervalDays: 10, icon: '🛁' },
+      { type: 'ear', name: '耳朵清洁', intervalDays: 7, icon: '👂' },
+      { type: 'nail', name: '剪指甲', intervalDays: 14, icon: '✂️' },
+      { type: 'deworming', name: '体内驱虫', intervalDays: 90, icon: '💊' },
+      { type: 'flea', name: '体外驱虫', intervalDays: 30, icon: '🐛' },
+      { type: 'checkup', name: '体检', intervalDays: 365, icon: '🏥' },
+    ];
+    
+    // Vaccine records
+    const VACCINES = [
+      { name: '猫三联 (第一针)', date: '2025-07-20', done: true },
+      { name: '猫三联 (第二针)', date: '2025-08-20', done: true },
+      { name: '猫三联 (第三针)', date: '2025-09-20', done: true },
+      { name: '狂犬疫苗', date: '2025-09-20', done: true },
+      { name: '猫三联 (年度加强)', date: '2026-09-20', done: false },
+    ];
+    
+    // Last care dates (simulated - ideally stored in localStorage)
+    let lastCare = JSON.parse(localStorage.getItem('lyraCare') || 'null') || {
+      bath: new Date('2026-02-01').getTime(),
+      ear: new Date('2026-02-03').getTime(),
+      nail: new Date('2026-01-28').getTime(),
+      deworming: new Date('2026-01-15').getTime(),
+      flea: new Date('2026-01-20').getTime(),
+      checkup: new Date('2025-09-20').getTime(),
+    };
+    
+    function calculateAge(birthday) {
+      const now = new Date();
+      const months = (now.getFullYear() - birthday.getFullYear()) * 12 + 
+                     (now.getMonth() - birthday.getMonth());
+      if (months < 12) {
+        return `${months}个月`;
+      }
+      const years = Math.floor(months / 12);
+      const remainingMonths = months % 12;
+      return remainingMonths > 0 ? `${years}岁${remainingMonths}个月` : `${years}岁`;
+    }
+    
+    function daysBetween(date1, date2) {
+      return Math.floor((date2 - date1) / (1000 * 60 * 60 * 24));
+    }
+    
+    function formatDate(date) {
+      const d = new Date(date);
+      return `${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+    
+    function updateStats() {
+      const now = new Date();
+      
+      // Age
+      document.getElementById('age').textContent = calculateAge(LYRA.birthday);
+      
+      // Days together
+      const daysTogether = daysBetween(LYRA.birthday, now);
+      document.getElementById('days-together').textContent = daysTogether;
+      
+      // Recovery days
+      const recoveryDays = daysBetween(LYRA.spayDate, now);
+      document.getElementById('recovery-days').textContent = recoveryDays;
+      
+      // Recovery progress
+      const recoveryPercent = Math.min(100, Math.round((recoveryDays / LYRA.recoveryDays) * 100));
+      const bar = document.getElementById('recovery-bar');
+      bar.style.width = recoveryPercent + '%';
+      bar.textContent = recoveryPercent + '%';
+      
+      // Milestones
+      const milestones = [3, 7, 14, 30];
+      milestones.forEach((days, i) => {
+        const el = document.getElementById(`m${i + 1}`);
+        if (recoveryDays >= days) {
+          el.classList.add('milestone-done');
+          el.classList.remove('milestone-pending');
+        } else {
+          el.classList.add('milestone-pending');
+          el.classList.remove('milestone-done');
+        }
+      });
+      
+      // Recovery status
+      const statusEl = document.getElementById('recovery-status');
+      if (recoveryPercent >= 100) {
+        statusEl.innerHTML = '✅ 完全恢复！';
+        statusEl.style.color = 'var(--accent-green)';
+      } else {
+        statusEl.textContent = `还需 ${LYRA.recoveryDays - recoveryDays} 天`;
+      }
+    }
+    
+    function updateUpcoming() {
+      const now = new Date();
+      const list = document.getElementById('upcoming-list');
+      list.innerHTML = '';
+      
+      // Calculate next care dates
+      const upcoming = CARE_SCHEDULE.map(care => {
+        const lastDate = new Date(lastCare[care.type]);
+        const nextDate = new Date(lastDate.getTime() + care.intervalDays * 24 * 60 * 60 * 1000);
+        const daysUntil = daysBetween(now, nextDate);
+        
+        return {
+          ...care,
+          nextDate,
+          daysUntil,
+        };
+      }).sort((a, b) => a.daysUntil - b.daysUntil);
+      
+      // Find soonest event for stats
+      const soonest = upcoming[0];
+      document.getElementById('next-event').textContent = 
+        soonest.daysUntil <= 0 ? '今天!' : soonest.daysUntil + '天';
+      
+      // Render list
+      upcoming.forEach(item => {
+        let urgencyClass = 'normal';
+        let statusClass = 'status-normal';
+        let statusText = `${item.daysUntil}天后`;
+        
+        if (item.daysUntil <= 0) {
+          urgencyClass = 'urgent';
+          statusClass = 'status-urgent';
+          statusText = '需要护理!';
+        } else if (item.daysUntil <= 3) {
+          urgencyClass = 'soon';
+          statusClass = 'status-soon';
+          statusText = `${item.daysUntil}天后`;
+        }
+        
+        const date = item.nextDate;
+        const html = `
+          <div class="upcoming-item ${urgencyClass}">
+            <div class="item-date">
+              <div class="item-day">${date.getDate()}</div>
+              <div class="item-month">${date.getMonth() + 1}月</div>
+            </div>
+            <div class="item-info">
+              <h4>${item.icon} ${item.name}</h4>
+              <p>每${item.intervalDays}天一次</p>
+            </div>
+            <span class="item-status ${statusClass}">${statusText}</span>
+          </div>
+        `;
+        list.innerHTML += html;
+      });
+    }
+    
+    function updateVaccines() {
+      const list = document.getElementById('vaccine-list');
+      list.innerHTML = '';
+      
+      VACCINES.forEach(v => {
+        const html = `
+          <div class="vaccine-item">
+            <div>
+              <div class="vaccine-name">${v.name}</div>
+              <div class="vaccine-date">${v.date}</div>
+            </div>
+            <span class="vaccine-status ${v.done ? 'vaccine-done' : 'vaccine-due'}">
+              ${v.done ? '已接种' : '待接种'}
+            </span>
+          </div>
+        `;
+        list.innerHTML += html;
+      });
+    }
+    
+    // Initialize
+    updateStats();
+    updateUpcoming();
+    updateVaccines();
+    
+    // Save care data
+    localStorage.setItem('lyraCare', JSON.stringify(lastCare));
+  </script>
+</body>
+</html>
